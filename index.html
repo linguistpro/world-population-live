@@ -1,40 +1,931 @@
-function loadYTChat(){
-  const raw = document.getElementById("videoId").value.trim();
-  let id = raw;
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WORLD POPULATION LIVE</title>
 
-  try {
-    if (raw.includes("youtube.com") || raw.includes("youtu.be")) {
-      const u = new URL(raw);
-      id = u.searchParams.get("v") || "";
+<style>
+:root{
+  --red:#e21b12;
+  --green:#139447;
+  --bg:#f4f4f4;
+  --muted:#666;
+  --dark:#111;
+}
+
+*{box-sizing:border-box}
+
+html,body{
+  margin:0;
+  padding:0;
+  background:#111;
+  font-family:Arial,Helvetica,sans-serif;
+}
+
+#app{
+  max-width:1920px;
+  min-height:100vh;
+  margin:auto;
+  background:var(--bg);
+  color:#111;
+}
+
+/* TOP */
+
+.top{
+  display:grid;
+  grid-template-columns:35% 65%;
+  padding:25px 35px 15px;
+  gap:20px;
+}
+
+.stats{
+  padding:10px 20px;
+}
+
+.lbl{
+  font-size:27px;
+  color:var(--muted);
+  margin:12px 0 3px;
+}
+
+.val{
+  font-size:43px;
+  font-weight:900;
+  margin-bottom:14px;
+}
+
+.g{color:var(--green)}
+.r{color:#c5271c}
+
+.hero{
+  text-align:center;
+  padding:12px 10px;
+}
+
+.smalltitle{
+  font-size:30px;
+  color:var(--muted);
+  text-transform:uppercase;
+  letter-spacing:.5px;
+}
+
+.pop{
+  font-size:72px;
+  font-weight:900;
+  letter-spacing:1px;
+  margin:8px 0 18px;
+}
+
+.controls{
+  display:flex;
+  justify-content:center;
+  gap:25px;
+  flex-wrap:wrap;
+}
+
+.pill{
+  border-radius:10px;
+  padding:17px 32px;
+  font-weight:800;
+  font-size:25px;
+}
+
+.live{
+  background:var(--red);
+  color:#fff;
+}
+
+.dot{
+  display:inline-block;
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:#fff;
+  margin-right:10px;
+}
+
+.sub{
+  background:#f6dddd;
+  color:#b52620;
+}
+
+.banner{
+  background:var(--red);
+  color:#fff;
+  text-align:center;
+  font-size:28px;
+  font-weight:900;
+  padding:18px;
+}
+
+.head{
+  text-align:center;
+  font-size:27px;
+  font-weight:900;
+  color:#555;
+  padding:20px 10px 12px;
+}
+
+/* TABLE */
+
+.table{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  padding:0 28px 20px;
+}
+
+.col{
+  background:#fff;
+  border-radius:8px;
+  overflow:hidden;
+}
+
+.row{
+  display:grid;
+  grid-template-columns:55px 1fr auto;
+  gap:8px;
+  align-items:center;
+  padding:16px 18px;
+  border-bottom:1px solid #ddd;
+  font-size:23px;
+}
+
+.rank{color:#777}
+
+.country{
+  font-weight:800;
+}
+
+.num{
+  font-weight:800;
+}
+
+.flag{
+  margin-right:8px;
+}
+
+/* CHAT */
+
+.chatbox{
+  margin:0 28px 28px;
+  background:#111;
+  border-radius:12px;
+  overflow:hidden;
+  color:#fff;
+}
+
+.chatbar{
+  display:flex;
+  gap:10px;
+  padding:14px;
+  background:#171717;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.chat-title{
+  font-size:20px;
+  font-weight:900;
+  white-space:nowrap;
+}
+
+.chatbar input{
+  flex:1;
+  min-width:220px;
+  padding:13px;
+  border-radius:7px;
+  border:1px solid #555;
+  background:#fff;
+  color:#111;
+  font-size:16px;
+}
+
+.chatbar button{
+  padding:13px 18px;
+  border:0;
+  border-radius:7px;
+  background:#e21b12;
+  color:#fff;
+  font-weight:900;
+  font-size:16px;
+  cursor:pointer;
+}
+
+.chatbar button:active{
+  transform:scale(.97);
+}
+
+.chat-status{
+  padding:10px 14px;
+  background:#222;
+  color:#bbb;
+  font-size:14px;
+  min-height:40px;
+}
+
+.chatframe{
+  width:100%;
+  height:500px;
+  border:0;
+  background:#fff;
+  display:block;
+}
+
+.chathelp{
+  padding:12px 14px;
+  background:#171717;
+  color:#aaa;
+  font-size:14px;
+  line-height:1.5;
+}
+
+/* FOOTER */
+
+.note{
+  text-align:center;
+  color:#777;
+  font-size:16px;
+  padding:10px 20px 25px;
+}
+
+/* MOBILE */
+
+@media(max-width:750px){
+
+  .top{
+    grid-template-columns:1fr;
+    padding:15px;
+  }
+
+  .stats{
+    padding:5px;
+  }
+
+  .lbl{
+    font-size:19px;
+  }
+
+  .val{
+    font-size:30px;
+  }
+
+  .smalltitle{
+    font-size:20px;
+  }
+
+  .pop{
+    font-size:43px;
+  }
+
+  .pill{
+    font-size:18px;
+    padding:12px 20px;
+  }
+
+  .banner{
+    font-size:18px;
+  }
+
+  .head{
+    font-size:19px;
+  }
+
+  .table{
+    grid-template-columns:1fr;
+    padding:0 10px 20px;
+  }
+
+  .row{
+    font-size:18px;
+    padding:13px;
+  }
+
+  .dot{
+    width:10px;
+    height:10px;
+  }
+
+  .chatbox{
+    margin:0 10px 20px;
+  }
+
+  .chatbar{
+    padding:12px;
+  }
+
+  .chat-title{
+    width:100%;
+  }
+
+  .chatbar input{
+    width:100%;
+    min-width:0;
+  }
+
+  .chatbar button{
+    width:100%;
+  }
+
+  .chatframe{
+    height:600px;
+  }
+}
+
+.broadcast{
+  position:fixed;
+  right:14px;
+  top:14px;
+  background:#000;
+  color:#fff;
+  padding:8px 12px;
+  border-radius:6px;
+  font-size:13px;
+  opacity:.7;
+  z-index:10;
+}
+</style>
+</head>
+
+<body>
+
+<div class="broadcast">WORLD POPULATION • LIVE</div>
+
+<div id="app">
+
+<div class="top">
+
+  <div class="stats">
+
+    <div class="lbl">Births today</div>
+    <div id="births" class="val g">—</div>
+
+    <div class="lbl">Deaths today</div>
+    <div id="deaths" class="val r">—</div>
+
+    <div class="lbl">Population growth today</div>
+    <div id="growth" class="val g">—</div>
+
+  </div>
+
+  <div class="hero">
+
+    <div class="smalltitle">
+      Current World Population
+    </div>
+
+    <div id="pop" class="pop">—</div>
+
+    <div class="controls">
+
+      <div class="pill live">
+        <span class="dot"></span>LIVE
+      </div>
+
+      <div class="pill sub">
+        ▶ SUBSCRIBE
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<div class="banner">
+👇 COMMENT YOUR COUNTRY IN THE CHAT! 👇
+</div>
+
+<div class="head">
+TOP 20 LARGEST COUNTRIES BY POPULATION • LIVE ESTIMATE
+</div>
+
+<div class="table">
+
+  <div id="left" class="col"></div>
+
+  <div id="right" class="col"></div>
+
+</div>
+
+
+<!-- YOUTUBE LIVE CHAT -->
+
+<div class="chatbox">
+
+  <div class="chatbar">
+
+    <div class="chat-title">
+      💬 YOUTUBE LIVE CHAT
+    </div>
+
+    <input
+      id="videoInput"
+      type="text"
+      autocomplete="off"
+      placeholder="Paste YouTube Live link or Video ID"
+    >
+
+    <button id="loadButton" onclick="loadYTChat()">
+      LOAD CHAT
+    </button>
+
+  </div>
+
+  <div id="chatStatus" class="chat-status">
+    Paste your YouTube Live URL and press LOAD CHAT.
+  </div>
+
+  <iframe
+    id="ytChat"
+    class="chatframe"
+    title="YouTube Live Chat"
+    src="about:blank"
+    allow="autoplay"
+  ></iframe>
+
+  <div class="chathelp">
+    1. Start your YouTube Live.<br>
+    2. Open Share → Copy Link.<br>
+    3. Paste the complete Live URL above.<br>
+    4. Press LOAD CHAT.
+  </div>
+
+</div>
+
+
+<div class="note">
+LIVE ESTIMATE • Source basis: UN World Population Prospects 2024 / Worldometer • Not a direct census count.
+</div>
+
+</div>
+
+
+<script>
+
+/* =========================
+   POPULATION DATA
+========================= */
+
+const baseDate = new Date("2026-07-01T00:00:00");
+
+const dayMs = 86400000;
+
+const basePop = 8300678395;
+
+const worldAnnualChange = 69065325;
+
+
+const countries = [
+
+["🇮🇳","India",1476625576,12760051],
+["🇨🇳","China",1412914089,-3182005],
+["🇺🇸","United States",349035494,1759687],
+["🇮🇩","Indonesia",287886782,2165546],
+["🇵🇰","Pakistan",259299791,4080237],
+["🇳🇬","Nigeria",242431832,4904050],
+["🇧🇷","Brazil",213562666,750261],
+["🇧🇩","Bangladesh",177818044,2131145],
+["🇷🇺","Russia",143394458,-602935],
+["🇪🇹","Ethiopia",138902185,3430134],
+
+["🇲🇽","Mexico",132997658,1050758],
+["🇯🇵","Japan",122427731,-675748],
+["🇪🇬","Egypt",120101175,1735180],
+["🇵🇭","Philippines",117724471,0],
+["🇨🇩","DR Congo",116452162,0],
+["🇻🇳","Vietnam",102177431,0],
+["🇮🇷","Iran",93168585,0],
+["🇹🇷","Türkiye",87738238,0],
+["🇩🇪","Germany",83803639,0],
+["🇹🇭","Thailand",71619093,0]
+
+];
+
+
+/* =========================
+   POPULATION FUNCTIONS
+========================= */
+
+function fmt(number){
+  return Math.round(number).toLocaleString("en-US");
+}
+
+
+function currentWorldPopulation(){
+
+  const elapsedDays =
+    (Date.now() - baseDate.getTime()) / dayMs;
+
+  return basePop +
+    worldAnnualChange *
+    (elapsedDays / 365.2425);
+
+}
+
+
+function countryPopulation(country){
+
+  const elapsedDays =
+    (Date.now() - baseDate.getTime()) / dayMs;
+
+  return country[2] +
+    country[3] *
+    (elapsedDays / 365.2425);
+
+}
+
+
+function renderRows(){
+
+  const rows = countries.map((country,index)=>{
+
+    const population =
+      countryPopulation(country);
+
+    return `
+      <div class="row">
+
+        <div class="rank">
+          ${index + 1}
+        </div>
+
+        <div class="country">
+          <span class="flag">
+            ${country[0]}
+          </span>
+          ${country[1]}
+        </div>
+
+        <div class="num">
+          ${fmt(population)}
+        </div>
+
+      </div>
+    `;
+
+  });
+
+  document.getElementById("left").innerHTML =
+    rows.slice(0,10).join("");
+
+  document.getElementById("right").innerHTML =
+    rows.slice(10,20).join("");
+
+}
+
+
+function renderPopulation(){
+
+  const now = new Date();
+
+  const startOfDay =
+    new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    );
+
+  const secondsToday =
+    (now - startOfDay) / 1000;
+
+
+  const netPerDay =
+    worldAnnualChange / 365.2425;
+
+  const birthsPerDay =
+    netPerDay * 2.25;
+
+  const deathsPerDay =
+    birthsPerDay - netPerDay;
+
+
+  document.getElementById("pop").textContent =
+    fmt(currentWorldPopulation());
+
+  document.getElementById("births").textContent =
+    fmt(
+      birthsPerDay *
+      secondsToday /
+      86400
+    );
+
+  document.getElementById("deaths").textContent =
+    fmt(
+      deathsPerDay *
+      secondsToday /
+      86400
+    );
+
+  document.getElementById("growth").textContent =
+    fmt(
+      netPerDay *
+      secondsToday /
+      86400
+    );
+
+
+  renderRows();
+
+}
+
+
+renderPopulation();
+
+setInterval(
+  renderPopulation,
+  1000
+);
+
+
+/* =========================
+   YOUTUBE LIVE CHAT
+========================= */
+
+function getVideoId(input){
+
+  input = input.trim();
+
+  if(!input){
+    return "";
+  }
+
+
+  /* Already a video ID */
+
+  if(
+    /^[a-zA-Z0-9_-]{11}$/.test(input)
+  ){
+    return input;
+  }
+
+
+  try{
+
+    if(
+      !input.startsWith("http://") &&
+      !input.startsWith("https://")
+    ){
+
+      input =
+        "https://" + input;
+
     }
-  } catch(e) {}
 
-  id = id.replace(/[^a-zA-Z0-9_-]/g, "");
 
-  if (!id) {
-    alert("YouTube Live Video ID या Watch URL डालें।");
-    return;
+    const url =
+      new URL(input);
+
+
+    /* youtube.com/watch?v= */
+
+    const v =
+      url.searchParams.get("v");
+
+    if(v){
+
+      return v
+        .replace(
+          /[^a-zA-Z0-9_-]/g,
+          ""
+        );
+
+    }
+
+
+    /* youtu.be/VIDEO_ID */
+
+    if(
+      url.hostname.includes("youtu.be")
+    ){
+
+      const parts =
+        url.pathname
+          .split("/")
+          .filter(Boolean);
+
+      if(parts.length){
+
+        return parts[0]
+          .replace(
+            /[^a-zA-Z0-9_-]/g,
+            ""
+          );
+
+      }
+
+    }
+
+
+    /* youtube.com/live/VIDEO_ID */
+
+    const parts =
+      url.pathname
+        .split("/")
+        .filter(Boolean);
+
+
+    const liveIndex =
+      parts.indexOf("live");
+
+    if(
+      liveIndex !== -1 &&
+      parts[liveIndex + 1]
+    ){
+
+      return parts[liveIndex + 1]
+        .replace(
+          /[^a-zA-Z0-9_-]/g,
+          ""
+        );
+
+    }
+
+
+    /* youtube.com/shorts/VIDEO_ID */
+
+    const shortsIndex =
+      parts.indexOf("shorts");
+
+    if(
+      shortsIndex !== -1 &&
+      parts[shortsIndex + 1]
+    ){
+
+      return parts[shortsIndex + 1]
+        .replace(
+          /[^a-zA-Z0-9_-]/g,
+          ""
+        );
+
+    }
+
   }
 
-  const host = window.location.hostname;
+  catch(error){}
 
-  if (host === "localhost" || !host) {
-    alert("Chat देखने के लिए GitHub Pages के LIVE website URL को खोलें।");
+
+  return "";
+
+}
+
+
+/* Load Chat */
+
+function loadYTChat(){
+
+  const input =
+    document
+      .getElementById("videoInput");
+
+  const status =
+    document
+      .getElementById("chatStatus");
+
+  const iframe =
+    document
+      .getElementById("ytChat");
+
+
+  const videoId =
+    getVideoId(
+      input.value
+    );
+
+
+  if(!videoId){
+
+    status.innerHTML =
+      "❌ Please paste a valid YouTube Live URL.";
+
+    iframe.src =
+      "about:blank";
+
     return;
+
   }
+
+
+  /*
+    Current website domain.
+    Example:
+    username.github.io
+  */
+
+  const domain =
+    window.location.hostname;
+
+
+  /*
+    GitHub Pages must be used.
+  */
+
+  if(
+    !domain ||
+    domain === "localhost" ||
+    domain === "127.0.0.1"
+  ){
+
+    status.innerHTML =
+      "❌ Open this website from GitHub Pages, not directly as a downloaded HTML file.";
+
+    return;
+
+  }
+
+
+  /*
+    Save URL for automatic loading later
+  */
+
+  localStorage.setItem(
+    "youtubeLiveUrl",
+    input.value
+  );
+
+
+  /*
+    Create YouTube chat URL
+  */
 
   const chatURL =
-    "https://www.youtube.com/live_chat?v=" +
-    encodeURIComponent(id) +
+    "https://www.youtube.com/live_chat?" +
+    "v=" +
+    encodeURIComponent(videoId) +
     "&embed_domain=" +
-    encodeURIComponent(host);
+    encodeURIComponent(domain);
 
-  document.getElementById("ytChat").src = chatURL;
-}<div class="lbl">Births today</div><div id="births" class="val g">—</div>
-<div class="lbl">Deaths today</div><div id="deaths" class="val r">—</div>
-<div class="lbl">Population growth today</div><div id="growth" class="val g">—</div>
-</div>
-<div class="hero">
+
+  status.innerHTML =
+    "⏳ Loading YouTube Live Chat...";
+
+
+  iframe.src =
+    chatURL;
+
+
+  iframe.onload = function(){
+
+    status.innerHTML =
+      "🔴 YouTube Live Chat loaded.";
+
+  };
+
+
+}
+
+
+/* Allow Enter key */
+
+document
+  .getElementById("videoInput")
+  .addEventListener(
+    "keydown",
+    function(event){
+
+      if(event.key === "Enter"){
+
+        loadYTChat();
+
+      }
+
+    }
+  );
+
+
+/* =========================
+   AUTO LOAD SAVED LIVE
+========================= */
+
+window.addEventListener(
+  "load",
+  function(){
+
+    const saved =
+      localStorage.getItem(
+        "youtubeLiveUrl"
+      );
+
+    if(saved){
+
+      document
+        .getElementById("videoInput")
+        .value =
+        saved;
+
+      loadYTChat();
+
+    }
+
+  }
+);
+
+</script>
+
+</body>
+</html><div class="hero">
 <div class="smalltitle">Current World Population</div>
 <div id="pop" class="pop">—</div>
 <div class="controls"><div class="pill live"><span class="dot"></span>LIVE</div><div class="pill sub">▶ SUBSCRIBE</div></div>
