@@ -1,40 +1,36 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WORLD POPULATION LIVE • V2</title>
-<style>
-:root{--red:#e21b12;--green:#139447;--bg:#f4f4f4;--muted:#666}
-*{box-sizing:border-box}body{margin:0;background:#111;font-family:Arial,Helvetica,sans-serif}
-#app{max-width:1920px;min-height:100vh;margin:auto;background:var(--bg);color:#111}
-.top{display:grid;grid-template-columns:35% 65%;padding:25px 35px 15px;gap:20px}
-.stats{padding:10px 20px}.lbl{font-size:27px;color:var(--muted);margin:12px 0 3px}.val{font-size:43px;font-weight:900;margin-bottom:14px}.g{color:var(--green)}.r{color:#c5271c}
-.hero{text-align:center;padding:12px 10px}.smalltitle{font-size:30px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
-.pop{font-size:72px;font-weight:900;letter-spacing:1px;margin:8px 0 18px}
-.controls{display:flex;justify-content:center;gap:25px;flex-wrap:wrap}.pill{border-radius:10px;padding:17px 32px;font-weight:800;font-size:25px}.live{background:var(--red);color:#fff}.dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:#fff;margin-right:10px}.sub{background:#f6dddd;color:#b52620}
-.banner{background:var(--red);color:#fff;text-align:center;font-size:28px;font-weight:900;padding:18px}
-.head{text-align:center;font-size:27px;font-weight:900;color:#555;padding:20px 10px 12px}
-.table{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 28px 20px}.col{background:#fff;border-radius:8px;overflow:hidden}
-.row{display:grid;grid-template-columns:55px 1fr auto;gap:8px;align-items:center;padding:16px 18px;border-bottom:1px solid #ddd;font-size:23px}.rank{color:#777}.country{font-weight:800}.num{font-weight:800}.flag{margin-right:8px}
-.note{text-align:center;color:#777;font-size:16px;padding:10px 20px 25px}
-@media(max-width:750px){.top{grid-template-columns:1fr;padding:15px}.stats{padding:5px}.lbl{font-size:19px}.val{font-size:30px}.smalltitle{font-size:20px}.pop{font-size:43px}.pill{font-size:18px;padding:12px 20px}.banner{font-size:18px}.head{font-size:19px}.table{grid-template-columns:1fr;padding:0 10px}.row{font-size:18px;padding:13px}.dot{width:10px;height:10px}}
-.broadcast{position:fixed;right:14px;top:14px;background:#000;color:#fff;padding:8px 12px;border-radius:6px;font-size:13px;opacity:.7;z-index:10}
-@media(min-width:751px){#app{min-height:100vh}.top{min-height:380px}.table{min-height:560px}.row{padding-top:17px;padding-bottom:17px}}
+function loadYTChat(){
+  const raw = document.getElementById("videoId").value.trim();
+  let id = raw;
 
-.chatbox{margin:0 28px 28px;background:#111;border-radius:12px;overflow:hidden;color:#fff}
-.chatbar{display:flex;gap:8px;padding:10px;background:#171717;align-items:center}
-.chatbar input{flex:1;min-width:0;padding:11px;border-radius:7px;border:1px solid #555;background:#fff;color:#111}
-.chatbar button{padding:11px 15px;border:0;border-radius:7px;background:#e21b12;color:#fff;font-weight:800}
-.chatframe{width:100%;height:300px;border:0;background:#fff;display:block}
-.chathelp{padding:9px 12px;background:#171717;color:#bbb;font-size:12px}
-</style>
-</head>
-<body ondblclick="document.documentElement.requestFullscreen?.()">
-<div class="broadcast">WORLD POPULATION • LIVE</div><div id="app">
-<div class="top">
-<div class="stats">
-<div class="lbl">Births today</div><div id="births" class="val g">—</div>
+  try {
+    if (raw.includes("youtube.com") || raw.includes("youtu.be")) {
+      const u = new URL(raw);
+      id = u.searchParams.get("v") || "";
+    }
+  } catch(e) {}
+
+  id = id.replace(/[^a-zA-Z0-9_-]/g, "");
+
+  if (!id) {
+    alert("YouTube Live Video ID या Watch URL डालें।");
+    return;
+  }
+
+  const host = window.location.hostname;
+
+  if (host === "localhost" || !host) {
+    alert("Chat देखने के लिए GitHub Pages के LIVE website URL को खोलें।");
+    return;
+  }
+
+  const chatURL =
+    "https://www.youtube.com/live_chat?v=" +
+    encodeURIComponent(id) +
+    "&embed_domain=" +
+    encodeURIComponent(host);
+
+  document.getElementById("ytChat").src = chatURL;
+}<div class="lbl">Births today</div><div id="births" class="val g">—</div>
 <div class="lbl">Deaths today</div><div id="deaths" class="val r">—</div>
 <div class="lbl">Population growth today</div><div id="growth" class="val g">—</div>
 </div>
